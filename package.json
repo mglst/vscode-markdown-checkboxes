@@ -34,6 +34,9 @@
     "markdown.previewStyles": [
       "checkboxes.css"
     ],
+    "markdown.previewScripts": [
+      "./media/checkbox.js"
+    ],
     "notebookRenderer": [
       {
         "id": "bierner.markdown-it-markdown-checkbox",
