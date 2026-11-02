@@ -15,3 +15,7 @@
 .contains-task-list .contains-task-list {
     padding-left: 20px;
 } 
+.task-list-item-toggle {
+    text-decoration: none;
+    color: inherit;
+}

@@ -1,31 +1,16 @@
+// Optimistic toggle for preview checkboxes.
+//
+// The click on a checkbox lands inside a `vscode://` anchor (see src/index.ts). The webview host
+// handles that link and calls preventDefault(), which reverts the checkbox's visual toggle. The
+// source edit then only shows up after the preview's ~300ms refresh debounce. Re-apply the new
+// state right after the revert so the click feels instant; the next render reconciles with source.
 (function () {
-	const dataEl = document.getElementById('vscode-markdown-preview-data');
-	if (!dataEl) return;
-
-	let resource;
-	try {
-		resource = JSON.parse(dataEl.getAttribute('data-settings') || '{}').source;
-	} catch { return; }
-	if (!resource) return;
-
-	document.addEventListener('change', function (e) {
+	document.addEventListener('click', function (e) {
 		const cb = e.target;
-		if (!cb || !cb.classList.contains('task-list-item-checkbox')) return;
+		if (!(cb instanceof HTMLInputElement) || !cb.classList.contains('task-list-item-checkbox')) return;
+		if (!cb.closest('a.task-list-item-toggle')) return;
 
-		const lineEl = cb.closest('[data-line]');
-		if (!lineEl) return;
-		const line = lineEl.dataset.line;
-		if (line === undefined) return;
-
-		const href = 'vscode://bierner.markdown-checkbox/toggle'
-			+ '?line=' + line
-			+ '&checked=' + cb.checked
-			+ '&resource=' + encodeURIComponent(resource);
-
-		const a = document.createElement('a');
-		a.href = href;
-		document.body.appendChild(a);
-		a.click();
-		document.body.removeChild(a);
+		const checked = cb.checked; // already toggled during dispatch
+		setTimeout(function () { cb.checked = checked; }, 0);
 	});
 })();
